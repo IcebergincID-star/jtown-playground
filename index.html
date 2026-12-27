@@ -28,20 +28,20 @@ button:hover{background:#e0392b}button:focus-visible{outline:3px solid #e8b25a;o
 <p>Jakarta is your playground. Fight, ride and glide as Jotos Man in an original action game.</p>
 <button id="go">Load game</button>
 <div id="load" hidden><div id="bar"><i id="fill"></i></div></div>
-<p id="say">About 30 MB to load. Best with a keyboard and mouse.</p>
+<p id="say">About 35 MB to load. Best with a keyboard and mouse.</p>
 </div></div>
 <script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:18329616},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:22828112},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
 const say=t=>{$('say').textContent=t};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
 const real=window.fetch.bind(window);
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-17e14628').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-adb37c7d').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=17e14628';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-17e14628');r=await box.match(key)}catch(e){}
+  const key=file+'?v=adb37c7d';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-adb37c7d');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -124,6 +124,14 @@ const thrift=()=>{
   wrap('uniform3fv',function(l,a,i,n){if(l&&l.zn===undefined&&(n===3||(n===undefined&&a.length===3))){i=i||0;const q=l.zv;if(q&&q[0]===a[i]&&q[1]===a[i+1]&&q[2]===a[i+2])return;l.zv=[a[i],a[i+1],a[i+2]]}return n===undefined?o.uniform3fv.call(this,l,a):o.uniform3fv.call(this,l,a,i,n)});
   wrap('useProgram',function(p){if(st(this)){if(p&&S.pr===p&&!p.zz)return;S.pr=p&&!p.zz?p:undefined}return o.useProgram.call(this,p)});
 };
+// ---- music and the air of each place: played by the page itself, fetched only when a scene needs it
+{const LEN={menu:50.5263125,night:48,day:39.1836875,ride:47.213125,fight:41.739125,boss:39.4520625,cafe:41.739125,gym:45,a_night:40,a_day:40,a_market:30,a_cafe:30,a_gym:30,a_arena:30};
+let C,M,buf={},now=['',''],node=[null,null],off=false;
+const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=adb37c7d').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
+const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
+  get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
+window.jtScene=(m,a,v)=>{try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();M=C.createGain();M.gain.value=off?0:1;M.connect(C.destination);document.addEventListener('visibilitychange',()=>document.hidden?C.suspend():C.resume())}if(C.state==='suspended'&&!document.hidden)C.resume();if(m!==now[0])play(0,m,.36*v);if(a!==now[1])play(1,a,.55)}catch(e){}};
+window.jtMute=x=>{off=x;if(M)M.gain.setTargetAtTime(x?0:1,C.currentTime,.1)};}
 const fail=e=>{console.error(e);$('load').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
 $('go').onclick=()=>{
   if(!document.createElement('canvas').getContext('webgl2'))return fail('This browser has no WebGL 2, which the game needs. Try the latest Chrome, Edge or Safari.');
