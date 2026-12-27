@@ -30,18 +30,18 @@ button:hover{background:#e0392b}button:focus-visible{outline:3px solid #e8b25a;o
 <div id="load" hidden><div id="bar"><i id="fill"></i></div></div>
 <p id="say">About 30 MB to load. Best with a keyboard and mouse.</p>
 </div></div>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:18312448},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:18322960},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
 const say=t=>{$('say').textContent=t};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
 const real=window.fetch.bind(window);
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-43af7609').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-dd04bb13').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=43af7609';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-43af7609');r=await box.match(key)}catch(e){}
+  const key=file+'?v=dd04bb13';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-dd04bb13');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -100,7 +100,7 @@ const thrift=()=>{
   for(const[k,v]of[['enable',true],['disable',false]])wrap(k,function(c){if(st(this)&&c===3089){if(S.sc===v)return;S.sc=v}return o[k].call(this,c)});
   wrap('bindFramebuffer',function(t,f){if(st(this)){f=f||null;if(t===36160){S.fb=S.rfb=f}else if(t===36009)S.fb=f;else S.rfb=f}return o.bindFramebuffer.call(this,t,f)});
   wrap('deleteFramebuffer',function(f){if(st(this)&&f){if(S.fb===f)S.fb=null;if(S.rfb===f)S.rfb=null}return o.deleteFramebuffer.call(this,f)});
-  wrap('getParameter',function(k){if(st(this)){if(k===3089)return S.sc;if(k===36006)return S.fb;if(k===36010)return S.rfb;if(k===34964)return S.ab;if(k===34229)return S.want}return o.getParameter.call(this,k)});
+  wrap('getParameter',function(k){if(st(this)){if(k===3089)return S.sc;if(k===32873)return(S.tx[S.wu]||{})[3553]||null;if(k===36006)return S.fb;if(k===36010)return S.rfb;if(k===34964)return S.ab;if(k===34229)return S.want}return o.getParameter.call(this,k)});
   wrap('bindVertexArray',function(v){v=v||null;if(!st(this))return o.bindVertexArray.call(this,v);S.want=v;let q=S.V.get(v);if(!q)S.V.set(v,q=nv());S.v=q});
   wrap('deleteVertexArray',function(v){if(st(this)&&v){S.V.delete(v);if(S.want===v){S.want=null;S.v=S.V.get(null)}if(S.vao===v)S.vao=null}return o.deleteVertexArray.call(this,v)});
   wrap('enableVertexAttribArray',function(i){if(st(this)){if(S.v.en[i]===1)return;S.v.en[i]=1;vao(this)}return o.enableVertexAttribArray.call(this,i)});
@@ -114,10 +114,13 @@ const thrift=()=>{
   wrap('bindTexture',function(t,x){if(st(this)){x=x||null;const q=S.tx[S.wu]||(S.tx[S.wu]={});if(q[t]===x)return;q[t]=x;unit(this)}return o.bindTexture.call(this,t,x)});
   wrap('deleteTexture',function(x){if(st(this)&&x)for(const q of S.tx)if(q)for(const t in q)if(q[t]===x)q[t]=null;return o.deleteTexture.call(this,x)});
   for(const k of Object.getOwnPropertyNames(G)){
-    if(/^(tex(Image|SubImage|Storage|Parameter)|compressedTex|copyTex|generateMipmap|getTexParameter)/.test(k))wrap(k,function(...a){if(st(this))unit(this);return o[k].apply(this,a)});
+    if(k==='texParameteri'||k==='vertexAttribI4ui')continue;if(/^(tex(Image|SubImage|Storage|Parameter)|compressedTex|copyTex|generateMipmap|getTexParameter)/.test(k))wrap(k,function(...a){if(st(this))unit(this);return o[k].apply(this,a)});
     else if(/^draw(Arrays|Elements|RangeElements)/.test(k))wrap(k,function(...a){if(st(this))vao(this);return o[k].apply(this,a)});
     else if(/^getVertexAttrib|^vertexAttrib(I?4)/.test(k)&&typeof G[k]==='function')wrap(k,function(...a){if(st(this))vao(this);return o[k].apply(this,a)})}
   for(const k of['uniform1i','uniform1ui','uniform1f'])wrap(k,function(l,v){if(l&&l.zn===undefined){if(l.zv===v)return;l.zv=v}return o[k].call(this,l,v)});
+  for(const[k,z]of[['uniform2fv',2],['uniform4fv',4]])wrap(k,function(l,a,i,n){if(l&&l.zn===undefined&&(n===z||(n===undefined&&a.length===z))){i=i||0;const q=l.zv;let same=!!q;if(q)for(let j=0;j<z;j++)if(q[j]!==a[i+j]){same=false;break}if(same)return;l.zv=Array.from(a.subarray?a.subarray(i,i+z):a)}else if(l)l.zv=undefined;return n===undefined?o[k].call(this,l,a):o[k].call(this,l,a,i,n)});
+  wrap('texParameteri',function(t,k,v){if(st(this)){const x=(S.tx[S.wu]||{})[t];if(x){const q=x.zq||(x.zq={});if(q[k]===v)return;q[k]=v}unit(this)}return o.texParameteri.call(this,t,k,v)});
+  wrap('vertexAttribI4ui',function(i,a,b,c,d){if(st(this)){const q=S.vi||(S.vi=[]),w=q[i];if(w&&w[0]===a&&w[1]===b&&w[2]===c&&w[3]===d)return;q[i]=[a,b,c,d]}return o.vertexAttribI4ui.call(this,i,a,b,c,d)});
   wrap('uniform3fv',function(l,a,i,n){if(l&&l.zn===undefined&&(n===3||(n===undefined&&a.length===3))){i=i||0;const q=l.zv;if(q&&q[0]===a[i]&&q[1]===a[i+1]&&q[2]===a[i+2])return;l.zv=[a[i],a[i+1],a[i+2]]}return n===undefined?o.uniform3fv.call(this,l,a):o.uniform3fv.call(this,l,a,i,n)});
   wrap('useProgram',function(p){if(st(this)){if(p&&S.pr===p&&!p.zz)return;S.pr=p&&!p.zz?p:undefined}return o.useProgram.call(this,p)});
 };
