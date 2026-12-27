@@ -33,15 +33,15 @@ button:hover{background:#e0392b}button:focus-visible{outline:3px solid #e8b25a;o
 <script src="game.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:18292272},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:18323552},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
 const say=t=>{$('say').textContent=t};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
 const real=window.fetch.bind(window);
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-2345719a').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-4c94d10d').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=2345719a';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-2345719a');r=await box.match(key)}catch(e){}
+  const key=file+'?v=4c94d10d';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-4c94d10d');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -57,6 +57,39 @@ window.fetch=(u,o)=>{const n=String(u&&u.url||u);
 const weak=()=>{if(/[?&]light\b/.test(location.search))return true;if(/[?&]full\b/.test(location.search))return false;
   let r='';try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');r=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER);const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
   return (navigator.hardwareConcurrency||4)<=4||matchMedia('(pointer:coarse)').matches||/Intel|SwiftShader|llvmpipe|Basic Render|Mali|Adreno|PowerVR/i.test(r)&&!/Arc/i.test(r)};
+// the engine asks for many drawing programs it never uses: note them down, and prepare each one only when it is first drawn with
+const lazy=()=>{
+  if(/[?&]eager\b/.test(location.search))return;
+  const G=WebGL2RenderingContext.prototype,o={};
+  for(const k of['shaderSource','compileShader','getShaderParameter','attachShader','linkProgram','getProgramParameter','getActiveUniform','getUniformLocation','getUniformBlockIndex','uniformBlockBinding','useProgram','getProgramInfoLog','getAttribLocation'])o[k]=G[k];
+  const KIND={float:5126,int:5124,uint:5125,bool:35670,vec2:35664,vec3:35665,vec4:35666,mat2:35674,mat3:35675,mat4:35676,sampler2D:35678,samplerCube:35680,sampler3D:35679,sampler2DArray:36289};
+  const names=p=>{if(p.zu)return p.zu;const m=new Map;for(const h of p.zs)for(const q of h.zt.matchAll(/^[ \t]*(?:layout\s*\([^)]*\)\s*)?uniform\s+(?:(?:lowp|mediump|highp|flat)\s+)*(\w+)\s+(\w+)\s*(\[[^\]]*\])?\s*;/gm))m.set(q[2],{name:q[2]+(q[3]?'[0]':''),size:1,type:KIND[q[1]]||5126});return p.zu=[...m.values()]};
+  const real=(g,p)=>{ // the first true use
+    const t=performance.now();p.zz=0;for(const h of p.zs)if(!h.zd){h.zd=1;o.compileShader.call(g,h)}
+    o.linkProgram.call(g,p);
+    if(!o.getProgramParameter.call(g,p,g.LINK_STATUS))console.error('program failed: '+o.getProgramInfoLog.call(g,p)+p.zs.map(h=>g.getShaderInfoLog(h)).join());
+    for(const[n,b]of p.zb){const i=o.getUniformBlockIndex.call(g,p,n);if(i!==g.INVALID_INDEX)o.uniformBlockBinding.call(g,p,i,b)}
+    o.useProgram.call(g,p);
+    const L=p.uniformLocsById;if(L)for(const k in L)if(L[k]&&L[k].zn!==undefined)L[k]=o.getUniformLocation.call(g,p,L[k].zn);
+    for(const[k,n,a]of p.zi)o[k].call(g,o.getUniformLocation.call(g,p,n),...a);p.zi=[];
+    lazy.n++;lazy.ms+=performance.now()-t};
+  lazy.n=lazy.ms=lazy.all=0;window.JT=lazy;let cur=null;
+  G.shaderSource=function(h,t){h.zt=t;return o.shaderSource.call(this,h,t)};
+  G.compileShader=function(h){if(!h.zt)return o.compileShader.call(this,h)};
+  G.getShaderParameter=function(h,k){return h.zt&&!h.zd&&k===this.COMPILE_STATUS?true:o.getShaderParameter.call(this,h,k)};
+  G.attachShader=function(p,h){(p.zs=p.zs||[]).push(h);return o.attachShader.call(this,p,h)};
+  G.linkProgram=function(p){if(!p.zs||p.zs.some(h=>!h.zt))return o.linkProgram.call(this,p);p.zz=1;p.zb=new Map;p.zi=[];p.zx=[];lazy.all++};
+  G.getProgramParameter=function(p,k){if(p.zz){if(k===this.LINK_STATUS)return true;if(k===this.ACTIVE_UNIFORMS)return names(p).length;if(k===this.INFO_LOG_LENGTH)return 0}return o.getProgramParameter.call(this,p,k)};
+  G.getProgramInfoLog=function(p){return p.zz?'':o.getProgramInfoLog.call(this,p)};
+  G.getActiveUniform=function(p,i){return p.zz?names(p)[i]:o.getActiveUniform.call(this,p,i)};
+  G.getUniformLocation=function(p,n){return p.zz?{zn:n}:o.getUniformLocation.call(this,p,n)};
+  G.getUniformBlockIndex=function(p,n){if(!p.zz)return o.getUniformBlockIndex.call(this,p,n);if(!p.zs.some(h=>new RegExp('uniform\\s+'+n+'\\b').test(h.zt)))return this.INVALID_INDEX;p.zx.push(n);return p.zx.length-1};
+  G.uniformBlockBinding=function(p,i,b){if(p.zz){p.zb.set(p.zx[i],b);return}return o.uniformBlockBinding.call(this,p,i,b)};
+  for(const k of Object.getOwnPropertyNames(G).filter(k=>/^uniform(\d|M)/.test(k))){o[k]=G[k];G[k]=function(l,...a){
+    if(l&&l.zn!==undefined){if(cur)cur.zi.push([k,l.zn,ArrayBuffer.isView(a[0])?[a[0].slice(a[1]||0,a[2]?(a[1]||0)+a[2]:undefined)]:a]);return}return o[k].call(this,l,...a)}}
+  G.getAttribLocation=function(p,n){if(p.zz){const was=this.getParameter(this.CURRENT_PROGRAM);real(this,p);o.useProgram.call(this,was)}return o.getAttribLocation.call(this,p,n)};
+  G.useProgram=function(p){if(p&&p.zz){if(!p.zy){p.zy=1;cur=p;return}cur=null;return real(this,p)}cur=null;return o.useProgram.call(this,p)};
+};
 const fail=e=>{console.error(e);$('load').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
 $('go').onclick=()=>{
   if(!document.createElement('canvas').getContext('webgl2'))return fail('This browser has no WebGL 2, which the game needs. Try the latest Chrome, Edge or Safari.');
@@ -64,7 +97,7 @@ $('go').onclick=()=>{
   $('go').hidden=true;$('load').hidden=false;show();
   const args=['--'],W=weak();if(W)args.push('--weak');if(/[?&]log\b/.test(location.search))args.push('--log');
   if(W)try{Object.defineProperty(window,'devicePixelRatio',{value:1})}catch(e){}
-  const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
+  lazy();const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
   eng.startGame({canvas:$('canvas')}).then(()=>{$('cover').style.opacity=0;setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
 };
 addEventListener('contextmenu',e=>e.preventDefault());
