@@ -33,15 +33,15 @@ button:hover{background:#e0392b}button:focus-visible{outline:3px solid #e8b25a;o
 <script src="game.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:21696768},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:18292272},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
 const say=t=>{$('say').textContent=t};
-const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to half a minute.')};
+const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
 const real=window.fetch.bind(window);
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-511fb32d').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-2345719a').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=511fb32d';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-511fb32d');r=await box.match(key)}catch(e){}
+  const key=file+'?v=2345719a';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-2345719a');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -53,12 +53,18 @@ window.fetch=(u,o)=>{const n=String(u&&u.url||u);
   if(n.endsWith('game.wasm'))return open_('engine.gz','wasm','application/wasm');
   if(n.endsWith('game.pck'))return open_('city.gz','pck','application/octet-stream');
   return real(u,o)};
+// older laptops and phones start with the light settings, so the game opens faster and runs smoother
+const weak=()=>{if(/[?&]light\b/.test(location.search))return true;if(/[?&]full\b/.test(location.search))return false;
+  let r='';try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');r=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER);const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
+  return (navigator.hardwareConcurrency||4)<=4||matchMedia('(pointer:coarse)').matches||/Intel|SwiftShader|llvmpipe|Basic Render|Mali|Adreno|PowerVR/i.test(r)&&!/Arc/i.test(r)};
 const fail=e=>{console.error(e);$('load').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
 $('go').onclick=()=>{
   if(!document.createElement('canvas').getContext('webgl2'))return fail('This browser has no WebGL 2, which the game needs. Try the latest Chrome, Edge or Safari.');
   if(!('DecompressionStream' in window))return fail('This browser is too old for the game. Please update it, or try the latest Chrome.');
   $('go').hidden=true;$('load').hidden=false;show();
-  const eng=new Engine({args:[],canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
+  const args=['--'],W=weak();if(W)args.push('--weak');if(/[?&]log\b/.test(location.search))args.push('--log');
+  if(W)try{Object.defineProperty(window,'devicePixelRatio',{value:1})}catch(e){}
+  const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
   eng.startGame({canvas:$('canvas')}).then(()=>{$('cover').style.opacity=0;setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
 };
 addEventListener('contextmenu',e=>e.preventDefault());
