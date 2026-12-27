@@ -90,6 +90,37 @@ const lazy=()=>{
   G.getAttribLocation=function(p,n){if(p.zz){const was=this.getParameter(this.CURRENT_PROGRAM);real(this,p);o.useProgram.call(this,was)}return o.getAttribLocation.call(this,p,n)};
   G.useProgram=function(p){if(p&&p.zz){if(!p.zy){p.zy=1;cur=p;return}cur=null;return real(this,p)}cur=null;return o.useProgram.call(this,p)};
 };
+// the engine repeats itself thousands of times a frame: pass on only what changes, and answer simple questions without asking the graphics card
+const thrift=()=>{
+  if(/[?&]chatty\b/.test(location.search))return;
+  const G=WebGL2RenderingContext.prototype,o={},wrap=(k,f)=>{o[k]=G[k];G[k]=f};let S=null,g0=null;
+  const nv=()=>({en:[],dv:[],pt:[],eb:undefined});
+  const st=g=>{if(g0!==g){if(g0)return null;g0=g;S={sc:false,fb:null,rfb:null,ab:null,vao:null,want:null,V:new Map([[null,nv()]]),unit:0,wu:0,tx:[],pr:null};S.v=S.V.get(null)}return S};
+  const vao=g=>{if(S.vao!==S.want){o.bindVertexArray.call(g,S.want);S.vao=S.want}},unit=g=>{if(S.unit!==S.wu){o.activeTexture.call(g,S.wu+33984);S.unit=S.wu}};
+  for(const[k,v]of[['enable',true],['disable',false]])wrap(k,function(c){if(st(this)&&c===3089){if(S.sc===v)return;S.sc=v}return o[k].call(this,c)});
+  wrap('bindFramebuffer',function(t,f){if(st(this)){f=f||null;if(t===36160){S.fb=S.rfb=f}else if(t===36009)S.fb=f;else S.rfb=f}return o.bindFramebuffer.call(this,t,f)});
+  wrap('deleteFramebuffer',function(f){if(st(this)&&f){if(S.fb===f)S.fb=null;if(S.rfb===f)S.rfb=null}return o.deleteFramebuffer.call(this,f)});
+  wrap('getParameter',function(k){if(st(this)){if(k===3089)return S.sc;if(k===36006)return S.fb;if(k===36010)return S.rfb;if(k===34964)return S.ab;if(k===34229)return S.want}return o.getParameter.call(this,k)});
+  wrap('bindVertexArray',function(v){v=v||null;if(!st(this))return o.bindVertexArray.call(this,v);S.want=v;let q=S.V.get(v);if(!q)S.V.set(v,q=nv());S.v=q});
+  wrap('deleteVertexArray',function(v){if(st(this)&&v){S.V.delete(v);if(S.want===v){S.want=null;S.v=S.V.get(null)}if(S.vao===v)S.vao=null}return o.deleteVertexArray.call(this,v)});
+  wrap('enableVertexAttribArray',function(i){if(st(this)){if(S.v.en[i]===1)return;S.v.en[i]=1;vao(this)}return o.enableVertexAttribArray.call(this,i)});
+  wrap('disableVertexAttribArray',function(i){if(st(this)){if(!S.v.en[i])return;S.v.en[i]=0;vao(this)}return o.disableVertexAttribArray.call(this,i)});
+  wrap('vertexAttribDivisor',function(i,d){if(st(this)){if((S.v.dv[i]||0)===d)return;S.v.dv[i]=d;vao(this)}return o.vertexAttribDivisor.call(this,i,d)});
+  wrap('vertexAttribPointer',function(i,n,t,z,r,f){if(st(this)){const q=S.v.pt[i];if(q&&q[0]===S.ab&&q[1]===n&&q[2]===t&&q[3]===!!z&&q[4]===r&&q[5]===f)return;S.v.pt[i]=[S.ab,n,t,!!z,r,f];vao(this)}return o.vertexAttribPointer.call(this,i,n,t,z,r,f)});
+  wrap('vertexAttribIPointer',function(i,n,t,r,f){if(st(this)){const q=S.v.pt[i];if(q&&q[0]===S.ab&&q[1]===n&&q[2]===t&&q[3]===2&&q[4]===r&&q[5]===f)return;S.v.pt[i]=[S.ab,n,t,2,r,f];vao(this)}return o.vertexAttribIPointer.call(this,i,n,t,r,f)});
+  wrap('bindBuffer',function(t,b){if(st(this)){b=b||null;if(t===34962){if(S.ab===b)return;S.ab=b}else if(t===34963){if(S.v.eb===b)return;S.v.eb=b;vao(this)}}return o.bindBuffer.call(this,t,b)});
+  wrap('deleteBuffer',function(b){if(st(this)&&b){if(S.ab===b)S.ab=null;for(const q of S.V.values()){if(q.eb===b)q.eb=undefined;for(let i=0;i<q.pt.length;i++)if(q.pt[i]&&q.pt[i][0]===b)q.pt[i]=null}}return o.deleteBuffer.call(this,b)});
+  wrap('activeTexture',function(u){if(!st(this))return o.activeTexture.call(this,u);S.wu=u-33984});
+  wrap('bindTexture',function(t,x){if(st(this)){x=x||null;const q=S.tx[S.wu]||(S.tx[S.wu]={});if(q[t]===x)return;q[t]=x;unit(this)}return o.bindTexture.call(this,t,x)});
+  wrap('deleteTexture',function(x){if(st(this)&&x)for(const q of S.tx)if(q)for(const t in q)if(q[t]===x)q[t]=null;return o.deleteTexture.call(this,x)});
+  for(const k of Object.getOwnPropertyNames(G)){
+    if(/^(tex(Image|SubImage|Storage|Parameter)|compressedTex|copyTex|generateMipmap|getTexParameter)/.test(k))wrap(k,function(...a){if(st(this))unit(this);return o[k].apply(this,a)});
+    else if(/^draw(Arrays|Elements|RangeElements)/.test(k))wrap(k,function(...a){if(st(this))vao(this);return o[k].apply(this,a)});
+    else if(/^getVertexAttrib|^vertexAttrib(I?4)/.test(k)&&typeof G[k]==='function')wrap(k,function(...a){if(st(this))vao(this);return o[k].apply(this,a)})}
+  for(const k of['uniform1i','uniform1ui','uniform1f'])wrap(k,function(l,v){if(l&&l.zn===undefined){if(l.zv===v)return;l.zv=v}return o[k].call(this,l,v)});
+  wrap('uniform3fv',function(l,a,i,n){if(l&&l.zn===undefined&&(n===3||(n===undefined&&a.length===3))){i=i||0;const q=l.zv;if(q&&q[0]===a[i]&&q[1]===a[i+1]&&q[2]===a[i+2])return;l.zv=[a[i],a[i+1],a[i+2]]}return n===undefined?o.uniform3fv.call(this,l,a):o.uniform3fv.call(this,l,a,i,n)});
+  wrap('useProgram',function(p){if(st(this)){if(p&&S.pr===p&&!p.zz)return;S.pr=p&&!p.zz?p:undefined}return o.useProgram.call(this,p)});
+};
 const fail=e=>{console.error(e);$('load').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
 $('go').onclick=()=>{
   if(!document.createElement('canvas').getContext('webgl2'))return fail('This browser has no WebGL 2, which the game needs. Try the latest Chrome, Edge or Safari.');
@@ -97,7 +128,7 @@ $('go').onclick=()=>{
   $('go').hidden=true;$('load').hidden=false;show();
   const args=['--'],W=weak();if(W)args.push('--weak');if(/[?&]log\b/.test(location.search))args.push('--log');
   if(W)try{Object.defineProperty(window,'devicePixelRatio',{value:1})}catch(e){}
-  lazy();const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
+  lazy();thrift();const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
   eng.startGame({canvas:$('canvas')}).then(()=>{$('cover').style.opacity=0;setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
 };
 addEventListener('contextmenu',e=>e.preventDefault());
