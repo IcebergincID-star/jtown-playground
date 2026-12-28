@@ -6,42 +6,85 @@
 <meta property="og:type" content="website"><meta property="og:title" content="J-Town Playground">
 <meta property="og:description" content="Jakarta is your playground. Fight, ride and glide as Jotos Man in an original 3D action game. Play free in your browser."><meta property="og:url" content="https://icebergincid-star.github.io/jtown-playground/">
 <meta property="og:image" content="https://icebergincid-star.github.io/jtown-playground/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="J-Town">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 html,body{margin:0;height:100%;background:#07090c;color:#efe9dc;overflow:hidden;font:16px/1.5 Poppins,system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
-#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,#07090c00 30%,#07090ccc 80%),url(title.jpg) 30% 40%/cover;transition:opacity .5s;overflow:auto}
-#box{width:min(430px,100%)}
-h1{font:400 clamp(48px,8vw,92px)/1 Anton,Impact,sans-serif;margin:0 0 18px}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,#07090c00 30%,#07090ccc 80%),url(title.jpg) 30% 40%/cover;transition:opacity .5s;overflow:auto;touch-action:auto;box-sizing:border-box}
+#box{width:min(430px,100%);margin-top:auto}
+h1{font:400 clamp(40px,min(8vw,15vh),92px)/1 Anton,Impact,sans-serif;margin:0 0 18px}
 p{margin:0 0 20px;text-shadow:0 1px 6px #000}
 button{font:700 20px/1 Poppins,system-ui,sans-serif;color:#fff;background:#c5281c;border:0;border-radius:4px;padding:18px 30px;min-height:56px;cursor:pointer}
 button:hover{background:#e0392b}button:focus-visible{outline:3px solid #e8b25a;outline-offset:3px}
 #bar{height:8px;background:#ffffff2e;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#e8b25a}
-#say{margin:10px 0 0;font-size:15px}[hidden]{display:none!important}
+#say{margin:10px 0 0;font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 4px;text-shadow:0 1px 6px #000}
+input{display:block;width:100%;box-sizing:border-box;font:500 18px/1.2 Poppins,system-ui,sans-serif;color:#14110d;background:#f3ede0;border:0;border-radius:4px;padding:14px;margin:0 0 14px}
+input:focus-visible{outline:3px solid #e8b25a;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 auto}
+button.two{background:#1c2128;box-shadow:inset 0 0 0 2px #efe9dc66}button.two:hover{background:#2a313a}
+button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-weight:500;text-decoration:underline;margin-right:22px}button:disabled{opacity:.55;cursor:default}
+.note{font-size:13px;margin:14px 0 0}#why{color:#ffd58a;font-weight:700;margin:0 0 12px;min-height:0}#why:empty{display:none}
+#turn{position:fixed;inset:0;background:#07090c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-weight:700;font-size:20px}
+#turn svg{width:96px;height:96px}
+@media (orientation:portrait) and (pointer:coarse){body.play #turn{display:flex}}
+@media (orientation:portrait){#cover{background:linear-gradient(#07090c00 5%,#07090cd9 45%),url(title.jpg) 30% 0/auto 62% no-repeat #07090c}}
+@media (max-height:460px){#cover{padding:10px 24px}h1{font-size:30px;margin:0 0 4px}label{margin:0 0 2px}#say{margin:6px 0 0;font-size:13px}#lead{display:none}input{padding:10px 12px;margin:0 0 8px}button{padding:12px 22px;min-height:46px}.note{margin:8px 0 0;font-size:12px}#box{width:min(470px,100%)}}[hidden]{display:none!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
 </head><body>
-<link rel="icon" href="data:,">
 <canvas id="canvas" tabindex="0">Your browser cannot show this game.</canvas>
 <div id="cover"><div id="box">
 <h1>J-Town Playground</h1>
-<p>Jakarta is your playground. Fight, ride and glide as Jotos Man in an original action game.</p>
-<button id="go">Load game</button>
+<p id="lead">Jakarta is your playground. Fight, ride and glide as Jotos Man in an original action game.</p>
+<p id="why" role="alert"></p>
+<form id="form" hidden novalidate>
+<label for="nm">Name</label><input id="nm" name="name" autocomplete="name" maxlength="40" required>
+<label for="em">Email address</label><input id="em" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="120" required>
+<div class="row"><button id="reg" type="submit">Register and play</button><button id="log" type="button" class="two">Log in</button></div>
+<p class="note">Register once. After that, log in with the same name and email. They are used only to save your progress in this game. Under 18? Ask a parent or guardian first.</p>
+</form>
+<div id="ready" hidden><p id="hello"></p><button id="go">Load game</button>
+<div id="mine"><button id="out" class="link" type="button">Not you? Log out</button><button id="del" class="link" type="button">Delete my account</button></div></div>
 <div id="load" hidden><div id="bar"><i id="fill"></i></div></div>
-<p id="say">About 35 MB to load. Best with a keyboard and mouse.</p>
+<p id="say"></p>
 </div></div>
+<div id="turn"><svg viewBox="0 0 96 96" fill="none" stroke="#e8b25a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="34" width="68" height="38" rx="6"/><path d="M34 16a34 34 0 0 1 34 4M68 20l-2-10M68 20l-10 2"/></svg>Turn your phone sideways to play</div>
 <script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:22829120},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
-const say=t=>{$('say').textContent=t};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27320128},total=SIZE.wasm+SIZE.pck,got={wasm:0,pck:0};
+const real=window.fetch.bind(window),say=t=>{$('say').textContent=t};
+const touch=matchMedia('(pointer:coarse)').matches,TIP='About 36 MB to load. '+(touch?'Hold your phone sideways. The buttons appear on the screen.':'Best with a keyboard and mouse.');
+// ---- who is playing: name and email, kept by the player service
+const API='https://lczksqvvwpktuqqfvuif.supabase.co/rest/v1/rpc/',KEY='sb_publishable_-6ck0RVagMTeghXjkkCTsA_8n-RPHfp';
+const keep={get:()=>{try{return localStorage.getItem('jt.token')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('jt.token',v):localStorage.removeItem('jt.token')}catch(e){}}};
+let token=keep.get(),busy=false;
+const ask=async(f,body,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await real(API+f,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),...o});if(!r.ok)throw new Error('service '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const WHY={name:'Please enter a name of 2 to 40 letters.',email:'That email address does not look right.',taken:'This email is already registered. Press Log in, with the name you registered.',nomatch:'No player with that name and email. Check them, or register first.',busy:'Too many tries from this connection. Please wait an hour.'};
+const page=(k,why)=>{$('form').hidden=k!=='form';$('ready').hidden=k!=='ready';$('why').textContent=why||'';say(k==='wait'?'One moment...':TIP)};
+const enter=j=>{if(j.token){token=j.token;keep.set(token)}window.jtId=j.id;window.jtName=j.name;window.jtProgress=j.progress?JSON.stringify(j.progress):'';$('hello').textContent='Welcome back, '+j.name+'.';$('mine').hidden=false};
+const alone=()=>{window.jtId='';window.jtName='';window.jtProgress='';$('hello').textContent='The player service cannot be reached right now. You can still play. Your progress stays in this browser.';$('mine').hidden=true;page('ready')};
+const send=async f=>{if(busy)return;const n=$('nm').value.trim(),m=$('em').value.trim();if(n.length<2)return page('form',WHY.name),$('nm').focus();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return page('form',WHY.email),$('em').focus();
+  busy=true;$('reg').disabled=$('log').disabled=true;say('One moment...');
+  try{const j=await ask(f,{p_name:n,p_email:m});if(j.ok){enter(j);page('ready');$('go').click()}else page('form',WHY[j.why]||'That did not work. Please try again.')}catch(e){console.warn(e);alone()}
+  busy=false;$('reg').disabled=$('log').disabled=false};
+$('form').onsubmit=e=>{e.preventDefault();send('jt_register')};$('log').onclick=()=>send('jt_login');
+const leave=async f=>{const t=token;try{await ask(f,{p_token:t})}catch(e){if(f==='jt_delete')return page('ready','The player service cannot be reached. Nothing was deleted. Please try again later.')}token='';keep.set('');window.jtId=window.jtName=window.jtProgress='';$('del').textContent='Delete my account';page('form',f==='jt_delete'?'Your name, email and progress are deleted.':'')};
+$('out').onclick=()=>leave('jt_logout');$('del').onclick=()=>{if($('del').dataset.sure){delete $('del').dataset.sure;leave('jt_delete')}else{$('del').dataset.sure=1;$('del').textContent='Press again to delete your name, email and progress for good'}};
+// progress is sent a few seconds after it changes, and at once when the page is put away
+let bag=null,timer=0;const flush=k=>{clearTimeout(timer);timer=0;if(!bag||!token)return;const p=bag;bag=null;ask('jt_save',{p_token:token,p_progress:p},{keepalive:!!k}).catch(()=>{bag=bag||p})};
+window.jtSave=j=>{try{bag=JSON.parse(j);if(!timer)timer=setTimeout(flush,4000)}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});addEventListener('pagehide',()=>flush(true));
+window.jtFull=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(!q)return;const w=q.call(e,{navigationUI:'hide'});if(w&&w.then)w.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(x){}};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
-const real=window.fetch.bind(window);
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-6594309f').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-43e1f838').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=6594309f';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-6594309f');r=await box.match(key)}catch(e){}
+  const key=file+'?v=43e1f838';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-43e1f838');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -127,22 +170,25 @@ const thrift=()=>{
 // ---- music and the air of each place: played by the page itself, fetched only when a scene needs it
 {const LEN={menu:50.5263125,night:48,day:39.1836875,ride:47.213125,fight:41.739125,boss:39.4520625,cafe:41.739125,gym:45,a_night:40,a_day:40,a_market:30,a_cafe:30,a_gym:30,a_arena:30};
 let C,M,buf={},now=['',''],node=[null,null],off=false;
-const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=6594309f').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
+const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=43e1f838').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
 const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
   get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
 window.jtScene=(m,a,v)=>{try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();M=C.createGain();M.gain.value=off?0:1;M.connect(C.destination);document.addEventListener('visibilitychange',()=>document.hidden?C.suspend():C.resume())}if(C.state==='suspended'&&!document.hidden)C.resume();if(m!==now[0])play(0,m,.36*v);if(a!==now[1])play(1,a,.55)}catch(e){}};
+addEventListener('pointerup',()=>{if(C&&C.state!=='running'&&!document.hidden)C.resume()},true);
 window.jtMute=x=>{off=x;if(M)M.gain.setTargetAtTime(x?0:1,C.currentTime,.1)};}
-const fail=e=>{console.error(e);$('load').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
+const fail=e=>{console.error(e);$('load').hidden=true;$('ready').hidden=false;$('mine').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
 $('go').onclick=()=>{
   if(!document.createElement('canvas').getContext('webgl2'))return fail('This browser has no WebGL 2, which the game needs. Try the latest Chrome, Edge or Safari.');
   if(!('DecompressionStream' in window))return fail('This browser is too old for the game. Please update it, or try the latest Chrome.');
-  $('go').hidden=true;$('load').hidden=false;show();
+  $('ready').hidden=true;$('why').textContent='';$('load').hidden=false;show();if(touch&&!document.fullscreenElement)window.jtFull();
   const args=['--'],W=weak();if(W)args.push('--weak');if(/[?&]log\b/.test(location.search))args.push('--log');
   if(W)try{Object.defineProperty(window,'devicePixelRatio',{value:1})}catch(e){}
   lazy();thrift();const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
-  eng.startGame({canvas:$('canvas')}).then(()=>{$('cover').style.opacity=0;setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
+  eng.startGame({canvas:$('canvas')}).then(()=>{$('cover').style.opacity=0;document.body.classList.add('play');setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
 };
-addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('contextmenu',e=>{if($('cover').hidden)e.preventDefault()});
+// back again: the last player is remembered on this device
+if(token){page('wait');ask('jt_resume',{p_token:token}).then(j=>{if(j.ok){enter(j);page('ready')}else{token='';keep.set('');page('form')}},e=>{console.warn(e);alone()})}else page('form');
 addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','Tab'].includes(e.key)&&$('cover').hidden)e.preventDefault()});
 }
 </script></body></html>

@@ -1,0 +1,18 @@
+{
+ "name": "J-Town Playground",
+ "short_name": "J-Town",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#07090c",
+ "theme_color": "#07090c",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
