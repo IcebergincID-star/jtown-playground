@@ -46,7 +46,7 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 <label for="nm">Name</label><input id="nm" name="name" autocomplete="name" maxlength="40" required>
 <label for="em">Email address</label><input id="em" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="120" required>
 <div class="row"><button id="reg" type="submit">Register and play</button><button id="log" type="button" class="two">Log in</button></div>
-<p class="note">Register once. After that, log in with the same name and email. They are used only to save your progress in this game and are never shown to other players. If you choose a nickname for the leaderboard, everybody can see it with your scores. Under 18? Ask a parent or guardian first.</p>
+<p class="note">Register once. After that, log in with the same name and email. They are used only to save your progress in this game and are never shown to other players. If you choose a nickname for the leaderboard, everybody can see it with your scores. We also count visits, without names. Under 18? Ask a parent or guardian first.</p>
 </form>
 <div id="ready" hidden><p id="hello"></p><p id="top" hidden></p><button id="go">Load game</button>
 <div id="mine"><button id="out" class="link" type="button">Not you? Log out</button><button id="del" class="link" type="button">Delete my account</button></div></div>
@@ -64,8 +64,14 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27540560,phone:22029040},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
 const real=window.fetch.bind(window),say=t=>{$('say').textContent=t};
 const touch=matchMedia('(pointer:coarse)').matches,TIP='About '+(touch?31:36)+' MB to load. '+(touch?'Hold your phone sideways. The buttons appear on the screen.':'Best with a keyboard and mouse.');
-// ---- who is playing: name and email, kept by the player service
 const API='https://lczksqvvwpktuqqfvuif.supabase.co/rest/v1/rpc/',KEY='sb_publishable_-6ck0RVagMTeghXjkkCTsA_8n-RPHfp';
+// ---- how many people come by: daily totals only, no names and nothing that leads back to a person. Open the page once with #nocount to leave this browser out
+const tick=(()=>{const did={},K='jt.day',day=new Date().toLocaleDateString('en-CA');let skip=false,seen={};
+  try{if(location.hash==='#nocount')localStorage.setItem('jt.nocount','1');if(location.hash==='#count')localStorage.removeItem('jt.nocount');skip=!!localStorage.getItem('jt.nocount');seen=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+  if(seen.d!==day)seen={d:day};if(skip&&location.hash==='#nocount')setTimeout(()=>toast('Visits from this browser are no longer counted.'),300);
+  return w=>{if(did[w]||skip||navigator.webdriver)return;did[w]=1;const first=!seen[w];seen[w]=1;try{localStorage.setItem(K,JSON.stringify(seen))}catch(e){}
+    real(API+'jt_count',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_what:w,p_device:touch?'phone':'computer',p_first:first})}).catch(()=>{})}})();
+// ---- who is playing: name and email, kept by the player service
 const keep={get:()=>{try{return localStorage.getItem('jt.token')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('jt.token',v):localStorage.removeItem('jt.token')}catch(e){}}};
 let token=keep.get(),busy=false;
 const ask=async(f,body,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await real(API+f,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),...o});if(!r.ok)throw new Error('service '+r.status);return await r.json()}finally{clearTimeout(t)}};
@@ -193,19 +199,21 @@ let C,M,buf={},now=['',''],node=[null,null],off=false;
 const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=6c2d8a6c').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
 const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
   get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
-window.jtScene=(m,a,v)=>{try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();M=C.createGain();M.gain.value=off?0:1;M.connect(C.destination);document.addEventListener('visibilitychange',()=>document.hidden?C.suspend():C.resume())}if(C.state==='suspended'&&!document.hidden)C.resume();if(m!==now[0])play(0,m,.36*v);if(a!==now[1])play(1,a,.55)}catch(e){}};
+let since=0;const stay=()=>{if(since&&!document.hidden&&(since+=15)>300){tick('stay');return}setTimeout(stay,15000)};
+window.jtScene=(m,a,v)=>{if(m&&m!=='menu'&&!since){since=1;tick('play');stay()}try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();M=C.createGain();M.gain.value=off?0:1;M.connect(C.destination);document.addEventListener('visibilitychange',()=>document.hidden?C.suspend():C.resume())}if(C.state==='suspended'&&!document.hidden)C.resume();if(m!==now[0])play(0,m,.36*v);if(a!==now[1])play(1,a,.55)}catch(e){}};
 addEventListener('pointerup',()=>{if(C&&C.state!=='running'&&!document.hidden)C.resume()},true);
 window.jtMute=x=>{off=x;if(M)M.gain.setTargetAtTime(x?0:1,C.currentTime,.1)};}
-const fail=e=>{console.error(e);$('load').hidden=true;$('ready').hidden=false;$('mine').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
+const fail=e=>{tick('fail');console.error(e);$('load').hidden=true;$('ready').hidden=false;$('mine').hidden=true;$('go').hidden=false;$('go').textContent='Try again';$('go').onclick=()=>location.reload();say(e)};
 $('go').onclick=()=>{
   if(!document.createElement('canvas').getContext('webgl2'))return fail('This browser has no WebGL 2, which the game needs. Try the latest Chrome, Edge or Safari.');
   if(!('DecompressionStream' in window))return fail('This browser is too old for the game. Please update it, or try the latest Chrome.');
-  $('ready').hidden=true;$('why').textContent='';$('load').hidden=false;show();if(touch&&!document.fullscreenElement)window.jtFull();
+  tick('load');$('ready').hidden=true;$('why').textContent='';$('load').hidden=false;show();if(touch&&!document.fullscreenElement)window.jtFull();
   const args=['--'],W=phone||weak();if(W)args.push('--weak');if(phone)args.push('--phone');if(/[?&]log\b/.test(location.search))args.push('--log');
   if(W)try{Object.defineProperty(window,'devicePixelRatio',{value:phone?Math.min(2,Math.max(1,devicePixelRatio)):1})}catch(e){}
   lazy();thrift();const eng=new Engine({args,canvasResizePolicy:2,executable:'game',experimentalVK:false,fileSizes:{'game.pck':SIZE.pck,'game.wasm':SIZE.wasm},focusCanvas:true,gdextensionLibs:[]});
-  eng.startGame({canvas:$('canvas')}).then(()=>{$('cover').style.opacity=0;document.body.classList.add('play');setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
+  eng.startGame({canvas:$('canvas')}).then(()=>{tick('ready');$('cover').style.opacity=0;document.body.classList.add('play');setTimeout(()=>{$('cover').hidden=true;$('canvas').focus()},500)},e=>fail(e&&e.message||'The game could not start.'));
 };
+tick('open');
 addEventListener('contextmenu',e=>{if($('cover').hidden)e.preventDefault()});
 // back again: the last player is remembered on this device
 if(token){page('wait');ask('jt_resume',{p_token:token}).then(j=>{if(j.ok){enter(j);page('ready')}else{token='';keep.set('');page('form')}},e=>{console.warn(e);alone()})}else page('form');
