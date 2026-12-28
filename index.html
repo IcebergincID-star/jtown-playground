@@ -28,7 +28,8 @@ button.two{background:#1c2128;box-shadow:inset 0 0 0 2px #efe9dc66}button.two:ho
 button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-weight:500;text-decoration:underline;margin-right:22px}button:disabled{opacity:.55;cursor:default}
 .note{font-size:13px;margin:14px 0 0}#why{color:#ffd58a;font-weight:700;margin:0 0 12px;min-height:0}#why:empty{display:none}
 #turn{position:fixed;inset:0;background:#07090c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-weight:700;font-size:20px}
-#tag{position:fixed;inset:0;background:#07090ce6;display:flex;align-items:center;justify-content:center;padding:20px;touch-action:auto;z-index:5}#tag form{width:min(430px,100%)}#tag h2{font:400 34px/1.1 Anton,Impact,sans-serif;margin:0 0 6px}#tag p{margin:0 0 12px}
+#tag,#join{position:fixed;inset:0;background:#07090ce6;display:flex;align-items:center;justify-content:center;padding:20px;touch-action:auto;z-index:5;overflow:auto}[hidden]{display:none!important}#tag form,#joinbox{width:min(430px,100%);margin:auto}#tag h2,#join h2{font:400 34px/1.1 Anton,Impact,sans-serif;margin:0 0 6px}#tag p,#join p{margin:0 0 12px}#join .note{margin:12px 0 0}#fwhy{color:#ffd58a;font-weight:700;margin:0 0 12px}#fwhy:empty{display:none}
+@media (max-height:500px){#join input{padding:9px 12px;margin-bottom:8px}#join button{min-height:46px;padding:11px 16px;font-size:17px}#join h2{font-size:26px}#join p{font-size:14px;margin-bottom:8px}#join .note{font-size:12px}#joinbox{width:min(560px,100%)}}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#efe9dc;color:#14110d;font-weight:700;border-radius:4px;padding:10px 18px;z-index:6}
 #turn svg{width:96px;height:96px}
 @media (orientation:portrait) and (pointer:coarse){body.play #turn{display:flex}}
@@ -45,11 +46,13 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 <form id="form" hidden novalidate>
 <label for="nm">Name</label><input id="nm" name="name" autocomplete="name" maxlength="40" required>
 <label for="em">Email address</label><input id="em" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="120" required>
-<div class="row"><button id="reg" type="submit">Register and play</button><button id="log" type="button" class="two">Log in</button></div>
-<p class="note">Register once. After that, log in with the same name and email. They are used only to save your progress in this game and are never shown to other players. If you choose a nickname for the leaderboard, everybody can see it with your scores. We also count visits, without names. Under 18? Ask a parent or guardian first.</p>
+<p id="fwhy" role="alert"></p>
+<div class="row"><button id="log" type="submit">Log in</button><button id="reg" type="button" class="two">Register</button><button id="nojoin" type="button" class="two">Not now</button></div>
+<p class="note">Next time, log in with the same name and email. They are used only to save your progress in this game and are never shown to other players. If you choose a nickname for the leaderboard, everybody can see it with your scores. Under 18? Ask a parent or guardian first.</p>
 </form>
-<div id="ready" hidden><p id="hello"></p><p id="top" hidden></p><button id="go">Load game</button>
-<div id="mine"><button id="out" class="link" type="button">Not you? Log out</button><button id="del" class="link" type="button">Delete my account</button></div></div>
+<div id="ready" hidden><p id="hello"></p><p id="top" hidden></p><button id="go">Play now</button>
+<div id="mine"><button id="out" class="link" type="button">Not you? Log out</button><button id="del" class="link" type="button">Delete my account</button></div>
+<div id="new"><button id="have" class="link" type="button">I have an account: log in</button><p class="note">No registration needed. Your progress is kept in this browser until you choose to save it to an account. We count visits, without names.</p></div></div>
 <div id="load" hidden><div id="bar"><i id="fill"></i></div></div>
 <p id="say"></p>
 </div></div>
@@ -57,11 +60,12 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 <div id="tag" hidden role="dialog" aria-modal="true" aria-labelledby="tagh"><form id="tagf" novalidate><h2 id="tagh">Your nickname</h2><p>Everybody can see it on the leaderboard, so do not use your real name.</p>
 <label for="tn">Nickname, 2 to 16 letters or numbers</label><input id="tn" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16"><p id="tagwhy" role="alert"></p>
 <div class="row"><button id="tagok" type="submit">Save</button><button id="tagno" type="button" class="two">Cancel</button></div></form></div>
+<div id="join" class="over" hidden role="dialog" aria-modal="true" aria-labelledby="joinh"><div id="joinbox"><h2 id="joinh">Save your progress</h2><p>So far your game is saved only in this browser. With your name and email you can go on from any phone or computer, and join the leaderboard.</p></div></div>
 <div id="toast" role="status" hidden></div>
 <script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27540560,phone:22029040},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27541984,phone:22030464},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
 const real=window.fetch.bind(window),say=t=>{$('say').textContent=t};
 const touch=matchMedia('(pointer:coarse)').matches,TIP='About '+(touch?31:36)+' MB to load. '+(touch?'Hold your phone sideways. The buttons appear on the screen.':'Best with a keyboard and mouse.');
 const API='https://lczksqvvwpktuqqfvuif.supabase.co/rest/v1/rpc/',KEY='sb_publishable_-6ck0RVagMTeghXjkkCTsA_8n-RPHfp';
@@ -75,16 +79,25 @@ const tick=(()=>{const did={},K='jt.day',day=new Date().toLocaleDateString('en-C
 const keep={get:()=>{try{return localStorage.getItem('jt.token')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('jt.token',v):localStorage.removeItem('jt.token')}catch(e){}}};
 let token=keep.get(),busy=false;
 const ask=async(f,body,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await real(API+f,{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),...o});if(!r.ok)throw new Error('service '+r.status);return await r.json()}finally{clearTimeout(t)}};
-const WHY={name:'Please enter a name of 2 to 40 letters.',email:'That email address does not look right.',taken:'This email is already registered. Press Log in, with the name you registered.',nomatch:'No player with that name and email. Check them, or register first.'};
-const page=(k,why)=>{$('form').hidden=k!=='form';$('ready').hidden=k!=='ready';$('why').textContent=why||'';say(k==='wait'?'One moment...':TIP)};
-const enter=j=>{if(j.token){token=j.token;keep.set(token)}window.jtId=j.id;window.jtName=j.name;window.jtProgress=j.progress?JSON.stringify(j.progress):'';$('hello').textContent='Welcome back, '+j.name+'.';$('mine').hidden=false};
-const alone=()=>{window.jtId='';window.jtName='';window.jtProgress='';$('hello').textContent='The player service cannot be reached right now. You can still play. Your progress stays in this browser.';$('mine').hidden=true;page('ready')};
-const send=async f=>{if(busy)return;const n=$('nm').value.trim(),m=$('em').value.trim();if(n.length<2)return page('form',WHY.name),$('nm').focus();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return page('form',WHY.email),$('em').focus();
-  busy=true;$('reg').disabled=$('log').disabled=true;say('One moment...');
-  try{const j=await ask(f,{p_name:n,p_email:m});if(j.ok){enter(j);page('ready');$('go').click()}else if(j.why==='busy'){alone();$('hello').textContent='Many people are joining from your network right now. You can play. Your progress stays in this browser, and you can register later.'}else page('form',WHY[j.why]||'That did not work. Please try again.')}catch(e){console.warn(e);alone()}
+const WHY={name:'Please enter a name of 2 to 40 letters.',email:'That email address does not look right.',taken:'This email is already registered. Press Log in, with the name you registered.',nomatch:'No player with that name and email. Check them, or press Register.'};
+let inside=false; // the form is on the start page, or in the box over the game
+const page=(k,why)=>{if(inside){$('fwhy').textContent=why||'';return}$('form').hidden=k!=='form';$('ready').hidden=k!=='ready';$('new').hidden=!!token;$('why').textContent=k==='form'?'':why||'';$('fwhy').textContent=k==='form'?why||'':'';say(k==='wait'?'One moment...':TIP)};
+const place=(box,go,other,no)=>{const f=$('form');(box||$('ready').parentNode).insertBefore(f,box?null:$('ready'));for(const[id,t,main]of[[go[0],go[1],1],[other[0],other[1],0]]){const b=$(id);b.textContent=t;b.type=main?'submit':'button';b.className=main?'':'two'}$(go[0]).parentNode.insertBefore($(go[0]),$(other[0]));$('nojoin').textContent=no;first=go[0]==='reg'?'jt_register':'jt_login'};
+let first='jt_login';const who=()=>{try{return JSON.parse(localStorage.getItem('jt.who')||'null')}catch(e){return null}};
+const enter=j=>{if(j.token){token=j.token;keep.set(token)}try{localStorage.setItem('jt.who',JSON.stringify({id:j.id,name:j.name}))}catch(e){}window.jtId=j.id;window.jtName=j.name;window.jtProgress=j.progress?JSON.stringify(j.progress):'';$('hello').textContent='Welcome back, '+j.name+'.';$('go').textContent='Play';$('mine').hidden=false};
+const alone=()=>{const w=token&&who()||{};window.jtId=w.id||'';window.jtName=w.name||'';window.jtProgress='';$('hello').textContent='The player service cannot be reached right now. You can still play. Your progress stays in this browser.';$('mine').hidden=true;page('ready')};
+const send=async f=>{if(busy)return;$('fwhy').textContent='';const n=$('nm').value.trim(),m=$('em').value.trim();if(n.length<2)return page('form',WHY.name),$('nm').focus();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return page('form',WHY.email),$('em').focus();
+  busy=true;$('reg').disabled=$('log').disabled=true;if(inside)$('fwhy').textContent='One moment...';else say('One moment...');
+  const lone=t=>{if(inside)page('form',t);else{alone();$('hello').textContent=t}};
+  try{const j=await ask(f,{p_name:n,p_email:m});if(j.ok){enter(j);if(inside)joined(j);else{page('ready');$('go').click()}}else if(j.why==='busy')lone('Many people are joining from your network right now. You can go on playing. Your progress stays in this browser, and you can register later.');else page('form',WHY[j.why]||'That did not work. Please try again.')}catch(e){console.warn(e);lone('The player service cannot be reached right now. You can go on playing. Your progress stays in this browser.')}
   busy=false;$('reg').disabled=$('log').disabled=false};
-$('form').onsubmit=e=>{e.preventDefault();send('jt_register')};$('log').onclick=()=>send('jt_login');
-const leave=async f=>{const t=token;try{await ask(f,{p_token:t})}catch(e){if(f==='jt_delete')return page('ready','The player service cannot be reached. Nothing was deleted. Please try again later.')}token='';keep.set('');window.jtId=window.jtName=window.jtProgress='';$('del').textContent='Delete my account';page('form',f==='jt_delete'?'Your name, email and progress are deleted.':'')};
+$('form').onsubmit=e=>{e.preventDefault();send(first)};$('log').onclick=e=>{e.preventDefault();send('jt_login')};$('reg').onclick=e=>{e.preventDefault();send('jt_register')};
+$('have').onclick=()=>{place(null,['log','Log in'],['reg','Register'],'Back');page('form');$('nm').focus()};
+const joined=j=>{inside=false;$('join').hidden=true;document.activeElement&&document.activeElement.blur();$('canvas').focus();place(null,['log','Log in'],['reg','Register'],'Back');$('form').hidden=true;if(j)toast('Saved. Welcome, '+j.name+'.');window.jtJoined&&window.jtJoined(j?JSON.stringify({id:j.id,name:j.name,progress:j.progress||null}):'')};
+window.jtAsk=()=>{if(token)return;inside=true;place($('joinbox'),['reg','Save and keep playing'],['log','Log in'],'Not now');$('fwhy').textContent='';$('form').hidden=false;$('join').hidden=false;$('join').scrollTop=0;if(!touch)$('nm').focus()};
+$('nojoin').onclick=()=>inside?joined(null):guest();$('join').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')joined(null)};
+const guest=t=>{window.jtId=window.jtName=window.jtProgress='';$('hello').textContent=t||'';$('mine').hidden=true;page('ready')};
+const leave=async f=>{const t=token;try{await ask(f,{p_token:t})}catch(e){if(f==='jt_delete')return page('ready','The player service cannot be reached. Nothing was deleted. Please try again later.')}token='';keep.set('');window.jtId=window.jtName=window.jtProgress='';$('del').textContent='Delete my account';try{localStorage.removeItem('jt.who')}catch(e){}guest(f==='jt_delete'?'Your name, email and progress are deleted.':'')};
 $('out').onclick=()=>leave('jt_logout');$('del').onclick=()=>{if($('del').dataset.sure){delete $('del').dataset.sure;leave('jt_delete')}else{$('del').dataset.sure=1;$('del').textContent='Press again to delete your name, email and progress for good'}};
 // progress is sent a few seconds after it changes, and at once when the page is put away
 let bag=null,timer=0;const flush=k=>{clearTimeout(timer);timer=0;if(!bag||!token)return;const p=bag;bag=null;ask('jt_save',{p_token:token,p_progress:p},{keepalive:!!k}).catch(()=>{bag=bag||p})};
@@ -105,10 +118,10 @@ window.jtShare=(pts,place)=>{const url='https://icebergincid-star.github.io/jtow
 window.jtFull=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(!q)return;const w=q.call(e,{navigationUI:'hide'});if(w&&w.then)w.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(x){}};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-6c2d8a6c').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-5d1df61f').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=6c2d8a6c';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-6c2d8a6c');r=await box.match(key)}catch(e){}
+  const key=file+'?v=5d1df61f';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-5d1df61f');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -196,7 +209,7 @@ const thrift=()=>{
 // ---- music and the air of each place: played by the page itself, fetched only when a scene needs it
 {const LEN={menu:50.5263125,night:48,day:39.1836875,ride:47.213125,fight:41.739125,boss:39.4520625,cafe:41.739125,gym:45,a_night:40,a_day:40,a_market:30,a_cafe:30,a_gym:30,a_arena:30};
 let C,M,buf={},now=['',''],node=[null,null],off=false;
-const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=6c2d8a6c').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
+const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=5d1df61f').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
 const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
   get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
 let since=0;const stay=()=>{if(since&&!document.hidden&&(since+=15)>300){tick('stay');return}setTimeout(stay,15000)};
@@ -216,7 +229,7 @@ $('go').onclick=()=>{
 tick('open');
 addEventListener('contextmenu',e=>{if($('cover').hidden)e.preventDefault()});
 // back again: the last player is remembered on this device
-if(token){page('wait');ask('jt_resume',{p_token:token}).then(j=>{if(j.ok){enter(j);page('ready')}else{token='';keep.set('');page('form')}},e=>{console.warn(e);alone()})}else page('form');
+if(token){page('wait');ask('jt_resume',{p_token:token}).then(j=>{if(j.ok){enter(j);page('ready')}else{token='';keep.set('');guest()}},e=>{console.warn(e);alone()})}else guest();
 addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','Tab'].includes(e.key)&&$('cover').hidden)e.preventDefault()});
 }
 </script></body></html>
