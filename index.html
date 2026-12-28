@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>J-Town Playground: play in your browser</title>
-<meta name="description" content="Jakarta is your playground. Fight, ride and glide as Jotos Man in an original 3D action game. Play free in your browser.">
+<meta name="description" content="Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original 3D action game. Play free in your browser.">
 <link rel="canonical" href="https://icebergincid-star.github.io/jtown-playground/">
 <meta property="og:type" content="website"><meta property="og:title" content="J-Town Playground">
-<meta property="og:description" content="Jakarta is your playground. Fight, ride and glide as Jotos Man in an original 3D action game. Play free in your browser."><meta property="og:url" content="https://icebergincid-star.github.io/jtown-playground/">
+<meta property="og:description" content="Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original 3D action game. Play free in your browser."><meta property="og:url" content="https://icebergincid-star.github.io/jtown-playground/">
 <meta property="og:image" content="https://icebergincid-star.github.io/jtown-playground/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="J-Town">
@@ -28,6 +28,8 @@ button.two{background:#1c2128;box-shadow:inset 0 0 0 2px #efe9dc66}button.two:ho
 button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-weight:500;text-decoration:underline;margin-right:22px}button:disabled{opacity:.55;cursor:default}
 .note{font-size:13px;margin:14px 0 0}#why{color:#ffd58a;font-weight:700;margin:0 0 12px;min-height:0}#why:empty{display:none}
 #turn{position:fixed;inset:0;background:#07090c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-weight:700;font-size:20px}
+#tag{position:fixed;inset:0;background:#07090ce6;display:flex;align-items:center;justify-content:center;padding:20px;touch-action:auto;z-index:5}#tag form{width:min(430px,100%)}#tag h2{font:400 34px/1.1 Anton,Impact,sans-serif;margin:0 0 6px}#tag p{margin:0 0 12px}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#efe9dc;color:#14110d;font-weight:700;border-radius:4px;padding:10px 18px;z-index:6}
 #turn svg{width:96px;height:96px}
 @media (orientation:portrait) and (pointer:coarse){body.play #turn{display:flex}}
 @media (orientation:portrait){#cover{background:linear-gradient(#07090c00 5%,#07090cd9 45%),url(title.jpg) 30% 0/auto 62% no-repeat #07090c}}
@@ -38,24 +40,28 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 <canvas id="canvas" tabindex="0">Your browser cannot show this game.</canvas>
 <div id="cover"><div id="box">
 <h1>J-Town Playground</h1>
-<p id="lead">Jakarta is your playground. Fight, ride and glide as Jotos Man in an original action game.</p>
+<p id="lead">Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original action game.</p>
 <p id="why" role="alert"></p>
 <form id="form" hidden novalidate>
 <label for="nm">Name</label><input id="nm" name="name" autocomplete="name" maxlength="40" required>
 <label for="em">Email address</label><input id="em" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="120" required>
 <div class="row"><button id="reg" type="submit">Register and play</button><button id="log" type="button" class="two">Log in</button></div>
-<p class="note">Register once. After that, log in with the same name and email. They are used only to save your progress in this game. Under 18? Ask a parent or guardian first.</p>
+<p class="note">Register once. After that, log in with the same name and email. They are used only to save your progress in this game and are never shown to other players. If you choose a nickname for the leaderboard, everybody can see it with your scores. Under 18? Ask a parent or guardian first.</p>
 </form>
-<div id="ready" hidden><p id="hello"></p><button id="go">Load game</button>
+<div id="ready" hidden><p id="hello"></p><p id="top" hidden></p><button id="go">Load game</button>
 <div id="mine"><button id="out" class="link" type="button">Not you? Log out</button><button id="del" class="link" type="button">Delete my account</button></div></div>
 <div id="load" hidden><div id="bar"><i id="fill"></i></div></div>
 <p id="say"></p>
 </div></div>
 <div id="turn"><svg viewBox="0 0 96 96" fill="none" stroke="#e8b25a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="34" width="68" height="38" rx="6"/><path d="M34 16a34 34 0 0 1 34 4M68 20l-2-10M68 20l-10 2"/></svg>Turn your phone sideways to play</div>
+<div id="tag" hidden role="dialog" aria-modal="true" aria-labelledby="tagh"><form id="tagf" novalidate><h2 id="tagh">Your nickname</h2><p>Everybody can see it on the leaderboard, so do not use your real name.</p>
+<label for="tn">Nickname, 2 to 16 letters or numbers</label><input id="tn" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16"><p id="tagwhy" role="alert"></p>
+<div class="row"><button id="tagok" type="submit">Save</button><button id="tagno" type="button" class="two">Cancel</button></div></form></div>
+<div id="toast" role="status" hidden></div>
 <script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27357568,phone:21846064},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27540560,phone:22029040},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
 const real=window.fetch.bind(window),say=t=>{$('say').textContent=t};
 const touch=matchMedia('(pointer:coarse)').matches,TIP='About '+(touch?31:36)+' MB to load. '+(touch?'Hold your phone sideways. The buttons appear on the screen.':'Best with a keyboard and mouse.');
 // ---- who is playing: name and email, kept by the player service
@@ -78,13 +84,25 @@ $('out').onclick=()=>leave('jt_logout');$('del').onclick=()=>{if($('del').datase
 let bag=null,timer=0;const flush=k=>{clearTimeout(timer);timer=0;if(!bag||!token)return;const p=bag;bag=null;ask('jt_save',{p_token:token,p_progress:p},{keepalive:!!k}).catch(()=>{bag=bag||p})};
 window.jtSave=j=>{try{bag=JSON.parse(j);if(!timer)timer=setTimeout(flush,4000)}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});addEventListener('pagehide',()=>flush(true));
+// ---- the leaderboard: the game asks the player service itself, this page only holds the key, the nickname box and the share button
+Object.defineProperty(window,'jtToken',{get:()=>token});
+const num=n=>Number(n).toLocaleString('en-US');
+real(API+'jt_board',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{"p_kind":"patrol"}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok&&j.rows.length){$('top').textContent='City Patrol, best this month: '+j.rows.slice(0,3).map(q=>q.tag+' '+num(q.s)).join(', ')+'.';$('top').hidden=false}}).catch(()=>{});
+const shut=()=>{$('tag').hidden=true;$('tn').blur();$('canvas').focus()};
+window.jtTag=t=>{$('tn').value=t||'';$('tagwhy').textContent='';$('tagok').disabled=false;$('tag').hidden=false;$('tn').focus()};
+window.jtTagged=w=>{$('tagok').disabled=false;if(w)$('tagwhy').textContent=w;else shut()};
+$('tagf').onsubmit=e=>{e.preventDefault();const t=$('tn').value.trim();if(t.length<2){$('tagwhy').textContent='Use 2 to 16 letters or numbers.';return}$('tagok').disabled=true;$('tagwhy').textContent='One moment...';window.jtNamed&&window.jtNamed(t)};
+$('tagno').onclick=()=>{shut();window.jtNamed&&window.jtNamed('')};$('tag').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')$('tagno').click()};
+let gone=0;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(gone);gone=setTimeout(()=>{$('toast').hidden=true},3500)};
+window.jtShare=(pts,place)=>{const url='https://icebergincid-star.github.io/jtown-playground/',text='I scored '+num(pts)+' in City Patrol'+(place?', number '+place+' this month,':'')+' on J-Town Playground. Can you beat me?';
+  if(navigator.share)navigator.share({title:'J-Town Playground',text,url}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject()).then(()=>toast('Copied. Paste it anywhere.'),()=>toast('This browser cannot share from here.'))};
 window.jtFull=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(!q)return;const w=q.call(e,{navigationUI:'hide'});if(w&&w.then)w.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(x){}};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-68734ce8').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-6c2d8a6c').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=68734ce8';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-68734ce8');r=await box.match(key)}catch(e){}
+  const key=file+'?v=6c2d8a6c';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-6c2d8a6c');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -172,7 +190,7 @@ const thrift=()=>{
 // ---- music and the air of each place: played by the page itself, fetched only when a scene needs it
 {const LEN={menu:50.5263125,night:48,day:39.1836875,ride:47.213125,fight:41.739125,boss:39.4520625,cafe:41.739125,gym:45,a_night:40,a_day:40,a_market:30,a_cafe:30,a_gym:30,a_arena:30};
 let C,M,buf={},now=['',''],node=[null,null],off=false;
-const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=68734ce8').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
+const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=6c2d8a6c').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
 const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
   get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
 window.jtScene=(m,a,v)=>{try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();M=C.createGain();M.gain.value=off?0:1;M.connect(C.destination);document.addEventListener('visibilitychange',()=>document.hidden?C.suspend():C.resume())}if(C.state==='suspended'&&!document.hidden)C.resume();if(m!==now[0])play(0,m,.36*v);if(a!==now[1])play(1,a,.55)}catch(e){}};
