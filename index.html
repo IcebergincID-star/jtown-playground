@@ -65,7 +65,7 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 <script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:27677328,phone:22168224},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasm:43699190,pck:29030112,phone:22664288},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
 const real=window.fetch.bind(window),say=t=>{$('say').textContent=t};
 const touch=matchMedia('(pointer:coarse)').matches,TIP='About '+(touch?31:36)+' MB to load. '+(touch?'Hold your phone sideways. The buttons appear on the screen.':'Best with a keyboard and mouse.');
 const API='https://lczksqvvwpktuqqfvuif.supabase.co/rest/v1/rpc/',KEY='sb_publishable_-6ck0RVagMTeghXjkkCTsA_8n-RPHfp';
@@ -118,10 +118,10 @@ window.jtShare=(pts,place)=>{const url='https://icebergincid-star.github.io/jtow
 window.jtFull=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(!q)return;const w=q.call(e,{navigationUI:'hide'});if(w&&w.then)w.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(x){}};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};
 // the engine and the city are stored compressed and opened here, in the browser
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-40ab0dc2').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-7aea900a').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=40ab0dc2';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-40ab0dc2');r=await box.match(key)}catch(e){}
+  const key=file+'?v=7aea900a';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-7aea900a');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -209,7 +209,7 @@ const thrift=()=>{
 // ---- music and the air of each place: played by the page itself, fetched only when a scene needs it
 {const LEN={menu:50.5263125,night:48,day:39.1836875,ride:47.213125,fight:41.739125,boss:39.4520625,cafe:41.739125,gym:45,a_night:40,a_day:40,a_market:30,a_cafe:30,a_gym:30,a_arena:30};
 let C,M,buf={},now=['',''],node=[null,null],off=false;
-const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=40ab0dc2').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
+const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=7aea900a').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
 const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
   get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
 let since=0;const stay=()=>{if(since&&!document.hidden&&(since+=15)>300){tick('stay');return}setTimeout(stay,15000)};
