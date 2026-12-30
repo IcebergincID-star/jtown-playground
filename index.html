@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>J-Town Playground: play in your browser</title>
 <meta name="description" content="Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original 3D action game. Play free in your browser.">
-<link rel="canonical" href="https://icebergincid-star.github.io/jtown-playground/">
+<link rel="canonical" href="https://jotoesman.web.id/">
 <meta property="og:type" content="website"><meta property="og:title" content="J-Town Playground">
-<meta property="og:description" content="Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original 3D action game. Play free in your browser."><meta property="og:url" content="https://icebergincid-star.github.io/jtown-playground/">
-<meta property="og:image" content="https://icebergincid-star.github.io/jtown-playground/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original 3D action game. Play free in your browser."><meta property="og:url" content="https://jotoesman.web.id/">
+<meta property="og:image" content="https://jotoesman.web.id/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="J-Town">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
@@ -113,7 +113,7 @@ window.jtTagged=w=>{$('tagok').disabled=false;if(w)$('tagwhy').textContent=w;els
 $('tagf').onsubmit=e=>{e.preventDefault();const t=$('tn').value.trim();if(t.length<2){$('tagwhy').textContent='Use 2 to 16 letters or numbers.';return}$('tagok').disabled=true;$('tagwhy').textContent='One moment...';window.jtNamed&&window.jtNamed(t)};
 $('tagno').onclick=()=>{shut();window.jtNamed&&window.jtNamed('')};$('tag').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')$('tagno').click()};
 let gone=0;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(gone);gone=setTimeout(()=>{$('toast').hidden=true},3500)};
-window.jtShare=(pts,place)=>{const url='https://icebergincid-star.github.io/jtown-playground/',text='I scored '+num(pts)+' in City Patrol'+(place?', number '+place+' this month,':'')+' on J-Town Playground. Can you beat me?';
+window.jtShare=(pts,place)=>{const url='https://jotoesman.web.id/',text='I scored '+num(pts)+' in City Patrol'+(place?', number '+place+' this month,':'')+' on J-Town Playground. Can you beat me?';
   if(navigator.share)navigator.share({title:'J-Town Playground',text,url}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject()).then(()=>toast('Copied. Paste it anywhere.'),()=>toast('This browser cannot share from here.'))};
 window.jtFull=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(!q)return;const w=q.call(e,{navigationUI:'hide'});if(w&&w.then)w.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(x){}};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?'Loading '+Math.round(f*100)+'%':'Building Jakarta. This can take up to a minute.')};

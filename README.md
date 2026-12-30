@@ -2,7 +2,7 @@
 
 The browser build of J-Town Playground, an original action game set in Jakarta, by Iceberg Inc.
 
-Play: https://icebergincid-star.github.io/jtown-playground/
+Play: https://jotoesman.web.id/
 
 Copyright Iceberg Inc. All rights reserved. The game code and art may not be reused.
 
