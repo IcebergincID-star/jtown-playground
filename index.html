@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="cover-13.jpg" media="(orientation:landscape)"><link rel="preload" as="image" href="cover-13-tall.jpg" media="(orientation:portrait)">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
-html,body{margin:0;height:100%;background:#07090c;color:#efe9dc;overflow:hidden;font:16px/1.5 Poppins,system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#07090c;color:#efe9dc;overflow:hidden;font:16px/1.5 Poppins,system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 #cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,#07090c00 40%,#07090cd4 78%),url(cover-13.jpg) 34% 45%/cover;transition:opacity .5s;overflow:auto;touch-action:auto;box-sizing:border-box}
 #box{width:min(430px,100%);margin-top:auto}
@@ -75,7 +75,7 @@ button.link{background:none;padding:12px 0;min-height:44px;font-size:15px;font-w
 <script src="game.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i),SIZE={wasmz:9400140,pckz:37823418,phonez:24837064,wasm:43699190,pck:40537392,phone:26893792},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
+const $=i=>document.getElementById(i),SIZE={wasmz:9400140,pckz:38495396,phonez:25161446,wasm:43699190,pck:41225616,phone:27232384},total=SIZE.wasm+SIZE[matchMedia("(pointer:coarse)").matches&&!/[?&]full\b/.test(location.search)?"phone":"pck"],got={wasm:0,pck:0};
 const real=window.fetch.bind(window),say=t=>{$('say').textContent=t};
 // ---- the page in two languages. English is in the page itself, the other one is here
 const ID={"Bahasa Indonesia":"English","Jakarta is your playground. Fight, ride and glide as Jotoes Man in an original action game.":"Jakarta adalah taman bermainmu. Bertarung, berkendara, dan melayang sebagai Jotoes Man, dalam game aksi orisinal.",
@@ -148,6 +148,7 @@ let kind='month',seq=0;const board=async k=>{kind=k;const me=++seq;for(const b o
     j.rows.forEach(q=>line(q));if(j.mine&&!j.rows.some(q=>q.me))line(j.mine,true);$('bnote').textContent=j.rows.length||j.mine?[j.mine?L('You are number {0} of {1} players.',num(j.mine.r),num(j.of)):L('{0} players on this board.',num(j.of)),j.runs?L('{0} patrols finished so far.',num(j.runs)):''].join(' '):L('Nobody is on this board yet. Be the first.')}catch(e){if(me===seq)$('bnote').textContent=L('The leaderboard cannot be reached right now. Please try again later.')}};
 $('boardb').onclick=()=>{$('board').hidden=false;$('board').scrollTop=0;board(kind);$('bback').focus()};$('bback').onclick=()=>{$('board').hidden=true;$('boardb').focus()};$('bplay').onclick=()=>{$('board').hidden=true;$('go').click()};$('board').onkeydown=e=>{if(e.key==='Escape')$('bback').click()};$('tabs').onclick=e=>{if(e.target.dataset.k)board(e.target.dataset.k)};
 // the right time, from the server that sends this page: some phones have a wrong clock
+window.jtFingers=0;for(const n of['touchstart','touchend','touchcancel','touchmove'])addEventListener(n,e=>{jtFingers=e.touches.length},{capture:true,passive:true});for(const n of['contextmenu','selectstart','gesturestart','dblclick'])addEventListener(n,e=>{if(playing&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()},{capture:true});for(const n of['blur','pagehide'])addEventListener(n,()=>{jtFingers=0});
 window.jtSkew=0;fetch('ads/ads.json?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date')||'');if(d)window.jtSkew=(d-Date.now())/1000}).catch(()=>{});
 const wib=()=>{const s=Math.abs(window.jtSkew)>45?window.jtSkew:0;const d=new Date(Date.now()+s*1000+25200000);return String(d.getUTCHours()).padStart(2,'0')+'.'+String(d.getUTCMinutes()).padStart(2,'0')+' WIB'};const wibs=()=>{$('wib').textContent=L('Jakarta now {0}',wib())};wibs();setInterval(wibs,5000);
 const crowd=j=>{if(!j||j.players===undefined)return;window.jtCrowd=j;const on=Math.max(j.online,playing?1:0);$('crowdt').textContent=on?L('{0} playing now, {1} players so far',num(on),num(Math.max(j.players,on))):L('{0} players so far',num(j.players));$('crowd').hidden=!j.players};
@@ -166,10 +167,10 @@ window.jtShare=(pts,place,of)=>{const url='https://jotoesman.web.id/',text=place
 window.jtFull=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(!q)return;const w=q.call(e,{navigationUI:'hide'});if(w&&w.then)w.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}}catch(x){}};
 const show=()=>{const f=(got.wasm+got.pck)/total;$('fill').style.width=(f*100).toFixed(1)+'%';say(f<.995?L('Loading {0}%',Math.round(f*100)):L('Building Jakarta. This can take up to a minute.'))};
 // the engine and the city are stored compressed and opened here, in the browser
-try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-8e8b1bcb').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
+try{caches.keys().then(k=>k.filter(n=>n.startsWith('jtown-')&&n!=='jtown-907f5830').forEach(n=>caches.delete(n))).catch(()=>{})}catch(e){}
 async function open_(file,kind,type){
-  const key=file+'?v=8e8b1bcb';let r=null,box=null,fresh=false;const bits=[];
-  try{box=await caches.open('jtown-8e8b1bcb');r=await box.match(key)}catch(e){}
+  const key=file+'?v=907f5830';let r=null,box=null,fresh=false;const bits=[];
+  try{box=await caches.open('jtown-907f5830');r=await box.match(key)}catch(e){}
   if(!r){r=await real(key);if(!r.ok)throw new Error('Could not load '+file);fresh=true}
   const src=fresh&&box?r.body.pipeThrough(new TransformStream({transform(c,q){bits.push(c);q.enqueue(c)},flush(){box.put(key,new Response(new Blob(bits))).catch(e=>console.log('not saved: '+e))}})):r.body;
   const [a,b]=src.tee(),rd=a.getReader(),first=await rd.read();rd.cancel();
@@ -257,7 +258,7 @@ const thrift=()=>{
 // ---- music and the air of each place: played by the page itself, fetched only when a scene needs it
 {const LEN={menu:50.5263125,night:48,day:39.1836875,ride:47.213125,fight:41.739125,boss:39.4520625,cafe:41.739125,gym:45,a_night:40,a_day:40,a_market:30,a_cafe:30,a_gym:30,a_arena:30};
 let C,M,buf={},now=['',''],node=[null,null],off=false;
-const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=8e8b1bcb').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
+const get=n=>buf[n]||(buf[n]=fetch('music/'+n+'.mp3?v=907f5830').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>C.decodeAudioData(b)).catch(e=>{delete buf[n];throw e}));
 const play=(k,n,vol)=>{const t=C.currentTime,o=node[k];if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1.8);o.s.stop(t+2)}node[k]=null;now[k]=n;if(!n)return;
   get(n).then(b=>{if(now[k]!==n||node[k])return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+LEN[n];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);s.connect(g);g.connect(M);s.start(t,.3);node[k]={s,g,vol}}).catch(()=>{if(now[k]===n)now[k]=''})};
 let since=0;const stay=()=>{if(since&&!document.hidden&&(since+=15)>300){tick('stay');return}setTimeout(stay,15000)};
