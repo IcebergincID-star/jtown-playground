@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Kontak pengembang: J-Town Playground, Iceberg Inc</title>
+<meta name="description" content="Hubungi Iceberg Inc, pengembang game J-Town Playground (est. 2026). Email iceberg.inc.id@gmail.com, website iceberg-inc.com.">
+<link rel="canonical" href="https://jotoesman.web.id/kontak/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090c">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#07090c linear-gradient(100deg,#07090c 30%,#07090cb0 70%,#07090c66),#07090c;color:#efe9dc;font:500 17px/1.6 Poppins,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(100deg,#07090c 34%,#07090ccc 60%,#07090c66),url(../cover-13.jpg) 34% 40%/cover}body{background:none}html{background:#07090c}
+main{width:min(720px,100%);padding:clamp(20px,5vw,64px);padding-bottom:48px}
+nav{display:flex;justify-content:space-between;gap:12px;margin:0 0 clamp(28px,6vh,64px)}
+nav a,nav button{font:700 15px/1.2 Poppins,system-ui,sans-serif;color:#efe9dc;background:#1c2128;border:0;box-shadow:inset 0 0 0 2px #efe9dc4d;border-radius:4px;padding:12px 16px;min-height:44px;text-decoration:none;cursor:pointer}nav a:hover,nav button:hover{background:#2a313a}
+:focus-visible{outline:3px solid #e8b25a;outline-offset:3px}
+h1{font:400 clamp(40px,8vw,76px)/1.02 Anton,Impact,sans-serif;margin:0 0 14px}
+.est{color:#e8b25a;font-weight:700;margin:0 0 28px}
+.card{background:#f3ede0;color:#14110d;border-radius:4px;padding:24px;margin:0 0 28px}
+.card img{display:block;height:84px;margin-left:-8px;width:auto;margin:0 0 18px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 22px}dt{font-weight:700}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.card a{color:#a31c12;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}.row a,.row button{font:700 17px/1.2 Poppins,system-ui,sans-serif;border:0;border-radius:4px;padding:15px 22px;min-height:52px;text-decoration:none;cursor:pointer;color:#fff;background:#c5281c}.row a:hover{background:#a81f15;color:#fff}.row .two{background:#14110d}.row .two:hover{background:#2d2822}
+h2{font:400 26px/1.15 Anton,Impact,sans-serif;margin:0 0 10px}ul{margin:0;padding:0 0 0 20px}li{margin:0 0 6px}
+#ok{margin:12px 0 0;font-weight:700}#ok:empty{display:none}
+@media (max-width:480px){dl{grid-template-columns:1fr;gap:0}dd{margin:0 0 12px}}
+</style></head><body><main>
+<nav><a href="../" data-en="Back to the game">Kembali ke game</a><button id="lang" type="button">English</button></nav>
+<h1 data-en="Contact the developer">Kontak pengembang</h1>
+<p class="est" data-en="J-Town Playground, est. 2026">J-Town Playground, est. 2026</p>
+<section class="card"><img src="iceberg-inc.png" alt="Iceberg Inc">
+<dl><dt data-en="Developer">Pengembang</dt><dd>Iceberg Inc, Jakarta, Indonesia</dd>
+<dt>Email</dt><dd><a href="mailto:iceberg.inc.id@gmail.com?subject=J-Town%20Playground">iceberg.inc.id@gmail.com</a></dd>
+<dt>Website</dt><dd><a href="https://iceberg-inc.com" target="_blank" rel="noopener">iceberg-inc.com</a></dd></dl>
+<div class="row"><a href="mailto:iceberg.inc.id@gmail.com?subject=J-Town%20Playground" data-en="Write an email">Tulis email</a><button class="two" id="copy" type="button" data-en="Copy the address">Salin alamat email</button></div>
+<p id="ok" role="status"></p></section>
+<h2 data-en="What you can write to us about">Yang bisa Anda sampaikan</h2>
+<ul><li data-en="A bug or a problem while playing. Tell us your phone or computer and your browser.">Gangguan saat bermain. Sebutkan HP atau komputer dan browser yang dipakai.</li>
+<li data-en="Ideas for the game.">Saran untuk game ini.</li>
+<li data-en="Advertising spots in the city, sponsorship and partnerships.">Papan iklan di dalam kota, sponsor, dan kerja sama.</li>
+<li data-en="Questions about your account and your data.">Pertanyaan tentang akun dan data Anda.</li>
+<li data-en="Questions from parents about the 15+ age recommendation.">Pertanyaan orang tua tentang rekomendasi usia 15+.</li></ul>
+</main><script>
+{let L='id';try{L=localStorage.getItem('jt.lang')||(/^(id|in|ms|jv|su)\b/i.test(navigator.language||'')?'id':'en')}catch(e){}
+const E=[...document.querySelectorAll('[data-en]')];E.forEach(e=>e.dataset.id=e.textContent);
+const show=()=>{document.documentElement.lang=L;E.forEach(e=>e.textContent=e.dataset[L]);document.getElementById('lang').textContent=L==='id'?'English':'Bahasa Indonesia';document.title=(L==='id'?'Kontak pengembang':'Contact the developer')+': J-Town Playground, Iceberg Inc'};show();
+document.getElementById('lang').onclick=()=>{L=L==='id'?'en':'id';try{localStorage.setItem('jt.lang',L)}catch(e){}document.getElementById('ok').textContent='';show()};
+document.getElementById('copy').onclick=async()=>{const m='iceberg.inc.id@gmail.com',o=document.getElementById('ok');try{await navigator.clipboard.writeText(m);o.textContent=L==='id'?'Alamat email tersalin.':'Address copied.'}catch(e){o.textContent=m}}}
+</script></body></html>
